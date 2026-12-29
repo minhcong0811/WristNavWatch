@@ -142,7 +142,7 @@ struct ActiveNavigationView: View {
 
                         if snap.isSimulating {
                             Text(L10n.t("sim_badge", lang: appState.language))
-                                .font(.caption2.heavy())
+                                .font(.caption2.weight(.heavy))
                                 .foregroundStyle(.black)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
