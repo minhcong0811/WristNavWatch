@@ -56,10 +56,14 @@ enum RoutingService {
             return valhallaRoutes
         }
 
-        // 2. Fallback: Apple MKDirections
+        // 2. Fallback: Apple MKDirections (available on iOS; unavailable on watchOS)
+        #if !os(watchOS)
         let mkRoutes = try await fetchMapKitRoutes(from: origin, to: destination, mode: mode)
         guard !mkRoutes.isEmpty else { throw RoutingError.noRouteFound }
         return mkRoutes
+        #else
+        throw RoutingError.noRouteFound
+        #endif
     }
 
     private static func fetchValhallaRoutes(
@@ -156,6 +160,7 @@ enum RoutingService {
         }
     }
 
+    #if !os(watchOS)
     private static func fetchMapKitRoutes(
         from origin: CoordinatePoint,
         to destination: CoordinatePoint,
@@ -224,6 +229,7 @@ enum RoutingService {
         }
         return bestIdx
     }
+    #endif
 
     /// Built-in offline Hanoi demo route (Hồ Hoàn Kiếm → Tràng Thi → Nguyễn Thái Học → Kim Mã → Nguyễn Chí Thanh → Đường Láng)
     /// so Simulation Mode works seamlessly indoors, in Simulator, or without internet.

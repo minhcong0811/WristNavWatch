@@ -54,8 +54,12 @@ enum PlaceSearchService {
             return photonResults
         }
 
-        // 3. Fallback to Apple MKLocalSearch
+        // 3. Fallback to Apple MKLocalSearch (available on iOS; unavailable on watchOS)
+        #if !os(watchOS)
         return (try? await searchMapKit(query: trimmed, near: userLocation)) ?? []
+        #else
+        return []
+        #endif
     }
 
     private static func searchPhoton(query: String, near userLocation: CoordinatePoint?) async throws -> [SavedPlace] {
@@ -106,6 +110,7 @@ enum PlaceSearchService {
         }
     }
 
+    #if !os(watchOS)
     private static func searchMapKit(query: String, near userLocation: CoordinatePoint?) async throws -> [SavedPlace] {
         let request = MKLocalSearch.Request()
         request.naturalLanguageQuery = query
@@ -130,4 +135,5 @@ enum PlaceSearchService {
             )
         }
     }
+    #endif
 }
