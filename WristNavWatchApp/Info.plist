@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>vi</string>
+	<key>CFBundleDisplayName</key>
+	<string>WristNav</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>WKApplication</key>
+	<true/>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>com.wristnav.app</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>self-care</string>
+	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>WristNav Watch dùng GPS để tính tốc độ và tiếp tục chỉ đường khi mất kết nối tạm thời với iPhone.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>WristNav Watch đọc nhịp tim, bước chân và năng lượng khi bạn bật Chế độ trực tiếp.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>WristNav Watch không ghi dữ liệu sức khoẻ, chỉ đọc khi bạn bật Chế độ trực tiếp.</string>
+</dict>
+</plist>

@@ -1,0 +1,110 @@
+name: Build & Test WristNav Watch
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Generate project from project.yml
+        run: xcodegen generate
+
+      - name: Build iOS + Embedded Watch App (Simulator)
+        run: |
+          xcodebuild build \
+            -project WristNav.xcodeproj \
+            -scheme WristNav \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build Apple Watch SE App (watchOS Simulator)
+        run: |
+          xcodebuild build \
+            -project WristNav.xcodeproj \
+            -scheme WristNavWatch \
+            -destination 'generic/platform=watchOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Run Unit Tests
+        run: |
+          SIM_ID=$(xcrun simctl list devices available iPhone | grep -m1 -Eo '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}')
+          xcodebuild test \
+            -project WristNav.xcodeproj \
+            -scheme WristNav \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            CODE_SIGNING_ALLOWED=NO
+
+  build-device-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project from project.yml
+        run: xcodegen generate
+
+      - name: Build iOS + Embedded watchOS Device Bundles (Unsigned)
+        run: |
+          xcodebuild build \
+            -project WristNav.xcodeproj \
+            -scheme WristNav \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO
+
+      - name: Package WristNav-unsigned.ipa (with Watch/WristNavWatch.app)
+        run: |
+          rm -rf ipa_out
+          mkdir -p ipa_out/Payload
+          cp -R build/Build/Products/Release-iphoneos/WristNav.app ipa_out/Payload/WristNav.app
+
+          if [ ! -d "ipa_out/Payload/WristNav.app/Watch/WristNavWatch.app" ]; then
+            echo "Watch app not auto-embedded; building watchOS Release bundle explicitly..."
+            xcodebuild build \
+              -project WristNav.xcodeproj \
+              -scheme WristNavWatch \
+              -configuration Release \
+              -destination 'generic/platform=watchOS' \
+              -derivedDataPath build_watch \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              AD_HOC_CODE_SIGNING_ALLOWED=NO
+            mkdir -p ipa_out/Payload/WristNav.app/Watch
+            cp -R build_watch/Build/Products/Release-watchos/WristNavWatch.app ipa_out/Payload/WristNav.app/Watch/WristNavWatch.app
+          fi
+
+          test -d "ipa_out/Payload/WristNav.app/Watch/WristNavWatch.app"
+          echo "Verified embedded watchOS app:"
+          ls -la ipa_out/Payload/WristNav.app/Watch/
+
+          cd ipa_out
+          zip -qry ../WristNav-unsigned.ipa Payload
+
+      - name: Upload WristNav-unsigned-ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WristNav-unsigned-ipa
+          path: WristNav-unsigned.ipa
+          retention-days: 30
