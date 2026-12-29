@@ -78,6 +78,22 @@ jobs:
           echo "Verified embedded watchOS app:"
           ls -la ipa_out/Payload/WristNav.app/Watch/
 
+          echo "Verifying compiled Info.plist keys..."
+          python3 - <<'PY'
+          import plistlib
+          with open("ipa_out/Payload/WristNav.app/Info.plist", "rb") as f:
+              ip = plistlib.load(f)
+          with open("ipa_out/Payload/WristNav.app/Watch/WristNavWatch.app/Info.plist", "rb") as f:
+              wp = plistlib.load(f)
+          print("iOS keys:", sorted(ip.keys()))
+          print("Watch keys:", sorted(wp.keys()))
+          assert "NSLocationWhenInUseUsageDescription" in ip, "Missing iOS NSLocationWhenInUseUsageDescription"
+          assert wp.get("WKApplication") is True, f"WKApplication must be True, got {wp.get('WKApplication')}"
+          assert wp.get("WKCompanionAppBundleIdentifier") == "com.wristnav.app", f"Bad companion ID: {wp.get('WKCompanionAppBundleIdentifier')}"
+          assert "NSLocationWhenInUseUsageDescription" in wp, "Missing Watch NSLocationWhenInUseUsageDescription"
+          print("ALL INFO.PLIST ASSERTIONS PASSED!")
+          PY
+
           cd ipa_out
           zip -qry ../WristNav-unsigned.ipa Payload
           ls -lh ../WristNav-unsigned.ipa
